@@ -1,0 +1,20 @@
+#reqirements.txt is a list of python packages that my project depends on.
+# it can run as: pip install -r requirements.txt
+
+fastapi  #main framework to build api
+
+uvicorn #runs out fastapi application like a server and listens for incoming requests.
+# uvicorn main:app --reload
+
+sqlalchemy # database toolkit/ orm python db
+
+pyjwt # authentication: helps create and verify JSON Web Tokens (JWTs)
+#jwt helps establish identity across requests without 
+# maintaining a traditional server-side login session.
+
+bcrypt #password security role:
+#used to securely hash passwords before storing them in the database.
+
+python-multipart #form and file handilng:
+# helps fastapi process form submissions and multipart form data, 
+#  particularly file uploads.
