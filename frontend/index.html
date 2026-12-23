@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>InstaFood — Fresh Food, Fast Orders</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#menu" class="brand" aria-label="InstaFood home">InstaFood</a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#menu" class="nav-link">Menu</a>
+        <a href="#orders" class="nav-link">Orders</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="btn btn-ghost theme-toggle" aria-label="Toggle color theme">
+          <span class="theme-label-dark">Dark</span>
+          <span class="theme-label-light">Light</span>
+        </button>
+
+        <button type="button" id="cart-open-btn" class="btn btn-secondary" aria-label="Open cart">
+          Cart <span id="cart-count" class="badge">0</span>
+        </button>
+
+        <div id="auth-area" class="auth-area">
+          <button type="button" id="auth-open-btn" class="btn btn-primary">Sign in</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Swiss Hero: Title & Description only -->
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">FRESH KITCHEN · INSTANT DISPATCH</p>
+      <h1 id="hero-title" class="hero-title">Order what you crave, without the clutter.</h1>
+      <p class="hero-desc">
+        Browse today’s live menu, build your cart in seconds, and track every order from kitchen to doorstep.
+      </p>
+    </section>
+
+    <!-- Status / Toast Banner -->
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- Menu Section -->
+    <section id="menu" class="section" aria-labelledby="menu-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="menu-heading" class="section-title">Menu</h2>
+          <p class="section-sub">Tap an item to add it to your cart.</p>
+        </div>
+        <div class="section-controls">
+          <button type="button" id="admin-add-item-btn" class="btn btn-primary" hidden>+ Add Menu Item</button>
+        </div>
+      </div>
+
+      <div class="toolbar" role="region" aria-label="Menu filters">
+        <div class="search-wrap">
+          <label for="menu-search" class="visually-hidden">Search menu</label>
+          <input type="search" id="menu-search" class="input" placeholder="Search dishes..." autocomplete="off">
+        </div>
+
+        <div id="category-filters" class="chip-group" role="group" aria-label="Filter by category">
+          <button type="button" class="chip is-active" data-category="">All</button>
+        </div>
+
+        <label class="toggle-check">
+          <input type="checkbox" id="available-only">
+          <span>Available only</span>
+        </label>
+      </div>
+
+      <div id="menu-grid" class="menu-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- Orders Section -->
+    <section id="orders" class="section" aria-labelledby="orders-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="orders-heading" class="section-title">Your Orders</h2>
+          <p class="section-sub">Live order history and status updates.</p>
+        </div>
+        <button type="button" id="refresh-orders-btn" class="btn btn-secondary">Refresh</button>
+      </div>
+
+      <!-- Admin Status Updater -->
+      <form id="admin-status-form" class="admin-bar" hidden novalidate>
+        <span class="admin-bar-label">Admin · Update Order Status</span>
+        <label for="admin-order-id" class="visually-hidden">Order ID</label>
+        <input type="number" id="admin-order-id" class="input input-sm" min="1" placeholder="Order ID" required>
+        <label for="admin-order-status" class="visually-hidden">New Status</label>
+        <select id="admin-order-status" class="input input-sm" required>
+          <option value="placed">placed</option>
+          <option value="preparing">preparing</option>
+          <option value="delivered">delivered</option>
+          <option value="cancelled">cancelled</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+      </form>
+
+      <div id="orders-list" class="orders-list" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="brand-foot">InstaFood</span>
+      <span class="foot-note">Powered by Food Ordering API · <a href="/docs" class="foot-link">API Docs</a></span>
+    </div>
+  </footer>
+
+  <!-- Cart Modal -->
+  <dialog id="cart-dialog" class="dialog" closedby="any" aria-labelledby="cart-title">
+    <div class="dialog-head">
+      <h1 id="cart-title" class="dialog-title">Your Cart</h1>
+      <button type="button" id="cart-close-btn" class="btn btn-ghost btn-sm" aria-label="Close cart">Close</button>
+    </div>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="dialog-foot cart-foot">
+      <div class="cart-total-row">
+        <span>Total</span>
+        <strong id="cart-total">₹0.00</strong>
+      </div>
+      <div class="cart-actions">
+        <button type="button" id="clear-cart-btn" class="btn btn-secondary">Clear</button>
+        <button type="button" id="place-order-btn" class="btn btn-primary">Place Order</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Auth Modal -->
+  <dialog id="auth-dialog" class="dialog" closedby="any" aria-labelledby="auth-title">
+    <div class="dialog-head">
+      <h1 id="auth-title" class="dialog-title">Sign in to InstaFood</h1>
+      <button type="button" id="auth-close-btn" class="btn btn-ghost btn-sm" aria-label="Close sign in dialog">Close</button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Authentication mode">
+      <button type="button" role="tab" id="tab-login" class="tab is-active" aria-selected="true">Sign in</button>
+      <button type="button" role="tab" id="tab-register" class="tab" aria-selected="false">Create account</button>
+    </div>
+
+    <form id="login-form" class="form-stack">
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" class="input" required autocomplete="email" placeholder="you@example.com" autofocus>
+        <div class="error-msg">Please enter a valid email address.</div>
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" class="input" required minlength="1" autocomplete="current-password" placeholder="••••••••">
+        <div class="error-msg">Password is required.</div>
+      </div>
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary btn-full">Sign in</button>
+      <p class="form-hint">Starter admin: <code>admin@food.com</code> / <code>admin123</code></p>
+    </form>
+
+    <form id="register-form" class="form-stack" hidden>
+      <div class="field">
+        <label for="reg-name">Name</label>
+        <input type="text" id="reg-name" class="input" required minlength="2" autocomplete="name" placeholder="Your name">
+        <div class="error-msg">Name must be at least 2 characters.</div>
+      </div>
+      <div class="field">
+        <label for="reg-email">Email</label>
+        <input type="email" id="reg-email" class="input" required autocomplete="email" placeholder="you@example.com">
+        <div class="error-msg">Please enter a valid email address.</div>
+      </div>
+      <div class="field">
+        <label for="reg-password">Password</label>
+        <span class="hint">At least 6 characters</span>
+        <input type="password" id="reg-password" class="input" required minlength="6" autocomplete="new-password" placeholder="••••••••">
+        <div class="error-msg">Password must be at least 6 characters.</div>
+      </div>
+      <p id="register-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary btn-full">Create account</button>
+    </form>
+  </dialog>
+
+  <!-- Admin Menu Item Modal -->
+  <dialog id="item-dialog" class="dialog" closedby="any" aria-labelledby="item-dialog-title">
+    <div class="dialog-head">
+      <h1 id="item-dialog-title" class="dialog-title">Add Menu Item</h1>
+      <button type="button" id="item-close-btn" class="btn btn-ghost btn-sm" aria-label="Close item dialog">Close</button>
+    </div>
+
+    <form id="item-form" class="form-stack">
+      <input type="hidden" id="item-id">
+      <div class="field">
+        <label for="item-name">Dish name</label>
+        <input type="text" id="item-name" class="input" required minlength="2" maxlength="50" placeholder="e.g. Paneer Tikka">
+        <div class="error-msg">Dish name must be 2–50 characters.</div>
+      </div>
+      <div class="field">
+        <label for="item-category">Category</label>
+        <input type="text" id="item-category" class="input" required placeholder="e.g. pizza, south-indian, drinks">
+        <div class="error-msg">Category is required.</div>
+      </div>
+      <div class="field">
+        <label for="item-price">Price (₹)</label>
+        <input type="number" id="item-price" class="input" required min="1" step="0.01" placeholder="149">
+        <div class="error-msg">Price must be greater than 0.</div>
+      </div>
+      <label class="toggle-check">
+        <input type="checkbox" id="item-available" checked>
+        <span>Available for ordering</span>
+      </label>
+      <p id="item-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary btn-full" id="item-submit-btn">Save Item</button>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

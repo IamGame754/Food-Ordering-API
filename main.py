@@ -1,6 +1,8 @@
+import os
 from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 import models
 import schemas
@@ -155,3 +157,8 @@ def update_status(order_id: int, data: schemas.StatusUpdate,
     db.commit()
     db.refresh(order)
     return order
+
+
+_FRONTEND_DIR = os.path.join(os.path.dirname(__file__), "frontend")
+if os.path.isdir(_FRONTEND_DIR):
+    app.mount("/ui", StaticFiles(directory=_FRONTEND_DIR, html=True), name="ui")
